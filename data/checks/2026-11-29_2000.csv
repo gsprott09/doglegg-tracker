@@ -1,0 +1,9 @@
+captured,date,slot,bay1,bay2,bay3,bay4
+2026-11-29 20:01,2026-11-29,20:00,open,open,booked,blocked
+2026-11-29 20:01,2026-11-29,20:30,open,open,booked,blocked
+2026-11-29 20:01,2026-11-29,21:00,open,open,booked,blocked
+2026-11-29 20:01,2026-11-29,21:30,open,open,booked,blocked
+2026-11-29 20:01,2026-11-29,22:00,open,open,open,blocked
+2026-11-29 20:01,2026-11-29,22:30,open,open,open,blocked
+2026-11-29 20:01,2026-11-29,23:00,open,open,open,blocked
+2026-11-29 20:01,2026-11-29,23:30,open,open,open,blocked
