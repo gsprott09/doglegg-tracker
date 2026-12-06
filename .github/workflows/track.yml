@@ -1,8 +1,9 @@
 name: Track bay bookings
 
-# GitHub sometimes starts scheduled runs hours late, so each run stays open for
-# ~5h30m and checks every 30 minutes itself. Runs are allowed to overlap so a late
-# start never leaves a gap; scrape.py skips any half-hour another run already recorded.
+# Each run stays open ~5h30m and checks the booking page every 30 minutes.
+# Near the end, it starts its own replacement, so tracking doesn't depend on
+# GitHub's hourly schedule (which can skip for hours). The schedule stays as
+# a backup. Overlapping runs are fine: scrape.py skips half-hours already recorded.
 on:
   schedule:
     - cron: "7 * * * *"
@@ -10,6 +11,10 @@ on:
 
 permissions:
   contents: write
+  actions: write
+
+env:
+  END_DATE: "2026-12-20"
 
 jobs:
   record:
@@ -28,26 +33,42 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Check every 30 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           git config user.name "booking-tracker"
           git config user.email "booking-tracker@users.noreply.github.com"
-          stop=$(( $(date +%s) + 5*3600 + 30*60 ))
-          # spread overlapping runs a little so they don't all check at the same second
+          start=$(date +%s)
+          stop=$(( start + 5*3600 + 30*60 ))
+          handoff=$(( start + 5*3600 + 10*60 ))
+          handed_off=0
           offset=$(( 60 + RANDOM % 240 ))
+
+          start_next_run() {
+            today=$(TZ=America/Chicago date +%F)
+            if [[ "$today" > "$END_DATE" ]]; then echo "Tracking period over; not starting another run."; return; fi
+            others=$(gh run list --workflow track.yml --limit 20 --json status,databaseId \
+              --jq '[.[] | select((.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending") and .databaseId != ${{ github.run_id }})] | length' || echo 0)
+            if [ "${others:-0}" -eq 0 ]; then
+              gh workflow run track.yml --ref main && echo "Started the next run."
+            else
+              echo "$others other run(s) already active; not starting another."
+            fi
+          }
+
           while true; do
             git pull --rebase -q || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; }
             python scrape.py || echo "check failed; will try again next time"
             git add data
             if ! git diff --cached --quiet; then
               git commit -q -m "Booking check $(TZ=America/Chicago date '+%Y-%m-%d %H:%M')"
-              for i in 1 2 3; do
-                git pull --rebase -q && git push -q && break
-                # another run saved the same half-hour first: keep theirs, drop ours
-                git rebase --abort 2>/dev/null; git reset -q --hard origin/main; break
-              done
+              git pull --rebase -q && git push -q || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; }
             fi
             now=$(date +%s)
+            if [ "$handed_off" -eq 0 ] && [ "$now" -ge "$handoff" ]; then start_next_run; handed_off=1; fi
             next=$(( now - now % 1800 + 1800 + offset ))
             if [ "$next" -ge "$stop" ]; then break; fi
             sleep $(( next - now ))
           done
+          if [ "$handed_off" -eq 0 ]; then start_next_run; fi
