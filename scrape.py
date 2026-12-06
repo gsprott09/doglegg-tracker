@@ -4,6 +4,7 @@ Reads only. Never books, signs in or clicks. Writes one file per half-hour check
 data/checks/ (older checks are in data/snapshots.csv), and keeps the raw page outline in data/raw/ as a backup.
 """
 import csv
+import os
 import re
 import sys
 import traceback
@@ -15,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 VENUE_URL = "https://albaplay.com/en/venue/doglegg-golf-huntsville?date={date}"
 TZ = ZoneInfo("America/Chicago")
-END_DATE = "2026-12-13"
+END_DATE = os.environ.get("END_DATE", "2026-12-20")
 BAYS = 4
 DATA = Path(__file__).parent / "data"
 CHECKS_DIR = DATA / "checks"  # one small file per half-hour check
