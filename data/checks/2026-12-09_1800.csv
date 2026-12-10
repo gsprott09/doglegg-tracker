@@ -1,0 +1,13 @@
+captured,date,slot,bay1,bay2,bay3,bay4
+2026-12-09 18:03,2026-12-09,18:00,booked,open,open,open
+2026-12-09 18:03,2026-12-09,18:30,booked,open,open,open
+2026-12-09 18:03,2026-12-09,19:00,open,open,open,booked
+2026-12-09 18:03,2026-12-09,19:30,open,open,open,booked
+2026-12-09 18:03,2026-12-09,20:00,open,open,open,booked
+2026-12-09 18:03,2026-12-09,20:30,open,open,open,booked
+2026-12-09 18:03,2026-12-09,21:00,open,open,open,booked
+2026-12-09 18:03,2026-12-09,21:30,open,open,open,booked
+2026-12-09 18:03,2026-12-09,22:00,open,open,open,booked
+2026-12-09 18:03,2026-12-09,22:30,open,open,open,open
+2026-12-09 18:03,2026-12-09,23:00,open,open,open,open
+2026-12-09 18:03,2026-12-09,23:30,open,open,open,open
